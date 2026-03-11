@@ -1,0 +1,295 @@
+index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InmoAI — Marketing Inmobiliario con IA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'DM Sans', sans-serif; }
+.playfair { font-family: 'Playfair Display', serif; }
+.btn-gold { background: linear-gradient(135deg, #C4A96A, #A8893E); }
+.btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+</style>
+</head>
+<body class="bg-stone-50 min-h-screen">
+
+<!-- HEADER -->
+<div class="bg-stone-900 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-500 to-yellow-700 flex items-center justify-center text-base">🏡</div>
+    <span class="playfair text-xl text-stone-100 font-bold">InmoAI</span>
+  </div>
+  <button onclick="document.getElementById('apiModal').classList.remove('hidden')" class="text-xs bg-stone-800 border border-stone-700 text-stone-400 px-3 py-2 rounded-lg hover:border-yellow-600 hover:text-yellow-500 transition-all">
+    ⚙️ API Key
+  </button>
+</div>
+
+<!-- API MODAL -->
+<div id="apiModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+    <h3 class="playfair text-xl font-bold text-stone-900 mb-2">Configurar API Key</h3>
+    <p class="text-sm text-stone-500 mb-4">Ingresá tu clave de Anthropic. Empieza con <code class="bg-stone-100 px-1 rounded">sk-ant-</code></p>
+    <input id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." class="w-full border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-yellow-500 mb-4"/>
+    <div class="flex gap-3">
+      <button onclick="saveApiKey()" class="btn-gold flex-1 text-white font-semibold py-3 rounded-xl text-sm transition-all">Guardar</button>
+      <button onclick="document.getElementById('apiModal').classList.add('hidden')" class="flex-1 border border-stone-200 text-stone-600 font-semibold py-3 rounded-xl text-sm hover:bg-stone-50">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+  <!-- HERO -->
+  <div class="text-center mb-10">
+    <h1 class="playfair text-4xl font-bold text-stone-900 mb-3">Generá contenido de marketing<br><span class="text-yellow-600">con IA en segundos</span></h1>
+    <p class="text-stone-500 text-base max-w-lg mx-auto">Completá los datos de la propiedad y obtené descripción profesional, posts para redes sociales y hashtags listos para publicar.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- FORMULARIO -->
+    <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+      <h2 class="playfair text-lg font-bold text-stone-900 mb-5">📋 Datos de la propiedad</h2>
+
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Tipo</label>
+          <select id="tipo" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500">
+            <option>Departamento</option><option>Casa</option><option>PH</option>
+            <option>Local Comercial</option><option>Oficina</option><option>Terreno</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Operación</label>
+          <select id="operacion" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500">
+            <option>Venta</option><option>Alquiler</option><option>Alquiler Temporario</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Barrio *</label>
+          <input id="barrio" type="text" placeholder="Ej: Palermo" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Ciudad</label>
+          <input id="ciudad" type="text" placeholder="Ej: Buenos Aires" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Precio *</label>
+          <input id="precio" type="number" placeholder="150000" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Moneda</label>
+          <select id="moneda" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500">
+            <option>USD</option><option>ARS</option><option>MXN</option><option>COP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-4">
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">M² *</label>
+          <input id="metros" type="number" placeholder="75" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Ambientes *</label>
+          <select id="ambientes" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500">
+            <option value="">-</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Baños</label>
+          <select id="banos" class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500">
+            <option value="">-</option>
+            <option>1</option><option>2</option><option>3</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <div class="mb-4">
+        <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-2">Amenities</label>
+        <div class="flex flex-wrap gap-2" id="amenities">
+          <!-- generado por JS -->
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="text-xs font-semibold text-stone-500 uppercase tracking-wide block mb-1">Detalles adicionales</label>
+        <textarea id="extras" rows="2" placeholder="Ej: Vista al río, muy luminoso, reciclado..." class="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-yellow-500 resize-none"></textarea>
+      </div>
+
+      <div id="errorMsg" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-lg mb-4"></div>
+
+      <button onclick="generar()" id="btnGenerar" class="btn-gold w-full text-white font-semibold py-4 rounded-xl text-base transition-all flex items-center justify-center gap-2">
+        ⚡ Generar contenido con IA
+      </button>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div id="resultado">
+      <div class="bg-white border-2 border-dashed border-stone-200 rounded-2xl p-10 text-center h-full flex flex-col items-center justify-center">
+        <div class="text-5xl mb-4">✨</div>
+        <h3 class="playfair text-xl font-bold text-stone-900 mb-2">El contenido aparecerá acá</h3>
+        <p class="text-stone-400 text-sm mb-6">Completá los datos y hacé clic en Generar</p>
+        <div class="space-y-2 w-full max-w-xs">
+          <div class="bg-stone-50 rounded-lg px-4 py-2 text-sm text-stone-500 text-left">→ 📝 Descripción profesional</div>
+          <div class="bg-stone-50 rounded-lg px-4 py-2 text-sm text-stone-500 text-left">→ 📸 Post para Instagram</div>
+          <div class="bg-stone-50 rounded-lg px-4 py-2 text-sm text-stone-500 text-left">→ 👥 Anuncio para Facebook</div>
+          <div class="bg-stone-50 rounded-lg px-4 py-2 text-sm text-stone-500 text-left">→ # 30 hashtags</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Amenities
+const amenitiesList = ["Pileta","Gimnasio","Parrilla","Terraza","Balcón","Jardín","Seguridad 24hs","SUM","Cochera","Luminoso","A estrenar","Vistas al río"];
+const selectedAmenities = new Set();
+const container = document.getElementById('amenities');
+amenitiesList.forEach(a => {
+  const btn = document.createElement('button');
+  btn.textContent = a;
+  btn.className = 'px-3 py-1 rounded-full text-xs border border-stone-200 text-stone-500 hover:border-yellow-500 hover:text-yellow-600 transition-all';
+  btn.onclick = () => {
+    if (selectedAmenities.has(a)) {
+      selectedAmenities.delete(a);
+      btn.className = 'px-3 py-1 rounded-full text-xs border border-stone-200 text-stone-500 hover:border-yellow-500 hover:text-yellow-600 transition-all';
+    } else {
+      selectedAmenities.add(a);
+      btn.className = 'px-3 py-1 rounded-full text-xs border border-yellow-500 text-yellow-600 bg-yellow-50 font-semibold transition-all';
+    }
+  };
+  container.appendChild(btn);
+});
+
+// API Key
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-ant-')) { alert('La clave debe empezar con sk-ant-'); return; }
+  localStorage.setItem('anthropic_key', key);
+  document.getElementById('apiModal').classList.add('hidden');
+  alert('✅ API Key guardada correctamente');
+}
+
+// Copiar
+function copiar(id, btn) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text);
+  btn.textContent = '✓ Copiado';
+  setTimeout(() => btn.textContent = 'Copiar', 2000);
+}
+
+// Generar
+async function generar() {
+  const apiKey = localStorage.getItem('anthropic_key');
+  if (!apiKey) { document.getElementById('apiModal').classList.remove('hidden'); return; }
+
+  const barrio = document.getElementById('barrio').value;
+  const precio = document.getElementById('precio').value;
+  const metros = document.getElementById('metros').value;
+  const ambientes = document.getElementById('ambientes').value;
+
+  if (!barrio || !precio || !metros || !ambientes) {
+    const err = document.getElementById('errorMsg');
+    err.textContent = '⚠️ Completá barrio, precio, metros y ambientes.';
+    err.classList.remove('hidden');
+    return;
+  }
+  document.getElementById('errorMsg').classList.add('hidden');
+
+  const btn = document.getElementById('btnGenerar');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:16px;height:16px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block;margin-right:8px"></div> Generando...';
+
+  document.getElementById('resultado').innerHTML = `
+    <div class="space-y-4">
+      ${[1,2,3].map(() => `<div class="bg-white border border-stone-200 rounded-2xl p-5 animate-pulse">
+        <div class="h-4 bg-stone-200 rounded w-1/3 mb-3"></div>
+        <div class="h-3 bg-stone-100 rounded w-full mb-2"></div>
+        <div class="h-3 bg-stone-100 rounded w-5/6 mb-2"></div>
+        <div class="h-3 bg-stone-100 rounded w-4/6"></div>
+      </div>`).join('')}
+    </div>`;
+
+  const amenityText = selectedAmenities.size > 0 ? `Amenities: ${[...selectedAmenities].join(', ')}.` : '';
+  const prompt = `Eres un experto en marketing inmobiliario latinoamericano.
+Genera contenido para:
+- Tipo: ${document.getElementById('tipo').value}
+- Operación: ${document.getElementById('operacion').value}
+- Barrio: ${barrio}, ${document.getElementById('ciudad').value}
+- Precio: ${document.getElementById('moneda').value} ${Number(precio).toLocaleString()}
+- Superficie: ${metros}m², ${ambientes} ambientes, ${document.getElementById('banos').value || '?'} baños
+${amenityText}
+${document.getElementById('extras').value}
+
+Responde SOLO con JSON válido sin markdown:
+{"descripcion":"texto profesional 4-6 oraciones","instagram":"post con emojis máximo 150 palabras","facebook":"anuncio detallado 100-180 palabras","hashtags":"30 hashtags separados por espacios"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-5',
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content[0].text.replace(/```json|```/g, '').trim();
+    const r = JSON.parse(text);
+    const tags = r.hashtags.split(/\s+/).filter(t => t.startsWith('#'));
+
+    document.getElementById('resultado').innerHTML = `
+      <div class="space-y-4">
+        ${[
+          { id:'desc', label:'📝 Descripción', color:'#C4A96A', bg:'#FFFBF2', content: r.descripcion },
+          { id:'ig', label:'📸 Instagram', color:'#E1306C', bg:'#FFF5F8', content: r.instagram },
+          { id:'fb', label:'👥 Facebook', color:'#1877F2', bg:'#F0F7FF', content: r.facebook },
+        ].map(c => `
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-5 py-3" style="background:${c.bg}">
+              <span class="font-semibold text-sm text-stone-800">${c.label}</span>
+              <button onclick="copiar('${c.id}', this)" class="text-xs border border-stone-200 bg-white px-3 py-1 rounded-lg hover:border-yellow-500 hover:text-yellow-600 transition-all">Copiar</button>
+            </div>
+            <div id="${c.id}" class="px-5 py-4 text-sm text-stone-600 leading-relaxed whitespace-pre-wrap">${c.content}</div>
+          </div>`).join('')}
+        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="flex items-center justify-between px-5 py-3 bg-blue-50">
+            <span class="font-semibold text-sm text-stone-800"># Hashtags</span>
+            <button onclick="copiar('hash', this)" class="text-xs border border-stone-200 bg-white px-3 py-1 rounded-lg hover:border-yellow-500 hover:text-yellow-600 transition-all">Copiar</button>
+          </div>
+          <div id="hash" class="px-5 py-4 flex flex-wrap gap-2">${tags.map(t => `<span class="bg-blue-50 border border-blue-200 text-blue-600 text-xs px-3 py-1 rounded-full">${t}</span>`).join('')}</div>
+        </div>
+        <button onclick="generar()" class="w-full border border-stone-200 text-stone-500 py-3 rounded-xl text-sm hover:border-yellow-500 hover:text-yellow-600 transition-all">↻ Regenerar</button>
+      </div>`;
+  } catch(e) {
+    document.getElementById('resultado').innerHTML = `<div class="bg-red-50 border border-red-200 text-red-600 text-sm p-4 rounded-xl">❌ Error: ${e.message}. Verificá tu API Key.</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '⚡ Generar contenido con IA';
+}
+</script>
+<style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+</body>
+</html>
